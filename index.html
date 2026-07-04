@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vitalis — Hospital Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D;
+    --paper:#F4F7F5;
+    --sage:#4C7A6D;
+    --sage-dark:#375A50;
+    --mint:#E3EEE8;
+    --mint-line:#CFE0D8;
+    --coral:#E8604C;
+    --coral-dark:#CE4C3A;
+    --slate:#5B6B66;
+    --white:#FFFFFF;
+    --display: 'Fraunces', serif;
+    --body: 'Manrope', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  @media (max-width:640px){.wrap{padding:0 20px;}}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--sage-dark);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--coral);
+    box-shadow:0 0 0 4px rgba(232,96,76,0.15);
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(244,247,245,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--mint-line);
+  }
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--display);
+    font-weight:600;
+    font-size:21px;
+    color:var(--ink);
+  }
+  .logo .pulse-icon{width:26px;height:18px;}
+  .nav-links{display:flex;gap:34px;align-items:center;}
+  .nav-links a{
+    font-size:14.5px;font-weight:600;color:var(--slate);
+    transition:color .15s;
+  }
+  .nav-links a:hover{color:var(--sage-dark);}
+  .nav-cta{display:flex;gap:12px;align-items:center;}
+  .btn{
+    font-weight:700;font-size:14.5px;
+    padding:11px 20px;border-radius:8px;
+    border:1.5px solid transparent;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  .btn:focus-visible{outline:2px solid var(--sage-dark);outline-offset:2px;}
+  .btn-primary{background:var(--coral);color:var(--white);}
+  .btn-primary:hover{background:var(--coral-dark);transform:translateY(-1px);}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--mint-line);}
+  .btn-ghost:hover{border-color:var(--sage);color:var(--sage-dark);}
+  .btn-sage{background:var(--sage);color:var(--white);}
+  .btn-sage:hover{background:var(--sage-dark);transform:translateY(-1px);}
+  .menu-toggle{display:none;background:none;border:none;}
+  @media (max-width:900px){
+    .nav-links{display:none;}
+    .menu-toggle{display:block;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:76px 0 40px;
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;
+  }
+  @media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px;}}
+  .hero h1{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(34px,4.6vw,58px);
+    line-height:1.06;
+    margin:18px 0 22px;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{
+    font-style:italic;font-weight:500;color:var(--sage-dark);
+  }
+  .hero p.lede{
+    font-size:17px;color:var(--slate);max-width:46ch;margin-bottom:32px;
+  }
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px;}
+  .hero-ctas .btn{padding:14px 24px;font-size:15px;}
+
+  .trust-row{display:flex;gap:28px;flex-wrap:wrap;}
+  .trust-row .item{font-size:13px;color:var(--slate);display:flex;gap:8px;align-items:center;}
+  .trust-row .item svg{width:16px;height:16px;flex-shrink:0;}
+
+  /* vitals panel */
+  .vitals-panel{
+    background:var(--ink);
+    border-radius:20px;
+    padding:28px 26px 22px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 50px -18px rgba(20,33,61,0.45);
+  }
+  .vitals-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:6px;
+  }
+  .vitals-head .label{
+    font-family:var(--mono);font-size:12px;color:#9FB3AC;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .live-dot{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:#9FB3AC;}
+  .live-dot span.d{width:7px;height:7px;border-radius:50%;background:#5FD68A;animation:blink 1.6s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+  .ecg-wrap{width:100%;height:110px;margin:8px 0 6px;}
+  .ecg-wrap svg{width:100%;height:100%;overflow:visible;}
+  .ecg-line{
+    fill:none;stroke:#5FD68A;stroke-width:2.2;
+    stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:900;
+    animation:draw 3.2s linear infinite;
+  }
+  @keyframes draw{
+    0%{stroke-dashoffset:900;}
+    100%{stroke-dashoffset:0;}
+  }
+
+  .vital-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:14px;margin-top:18px;
+    border-top:1px solid rgba(255,255,255,0.1);
+    padding-top:18px;
+  }
+  .vital-stats .stat .num{
+    font-family:var(--mono);font-weight:600;font-size:22px;color:var(--white);
+  }
+  .vital-stats .stat .num small{font-size:12px;color:#9FB3AC;font-weight:500;margin-left:2px;}
+  .vital-stats .stat .cap{font-size:11.5px;color:#9FB3AC;margin-top:4px;}
+
+  /* ---------- DIVIDER ---------- */
+  .pulse-divider{width:100%;height:34px;margin:10px 0;}
+  .pulse-divider svg{width:100%;height:100%;}
+  .pulse-divider path{
+    fill:none;stroke:var(--mint-line);stroke-width:1.5;
+  }
+
+  /* ---------- STAT BAR ---------- */
+  .statbar{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:0;
+    background:var(--mint);
+    border-radius:16px;
+    padding:26px 10px;
+    margin:24px 0 70px;
+  }
+  .statbar .cell{text-align:center;border-right:1px solid var(--mint-line);}
+  .statbar .cell:last-child{border-right:none;}
+  .statbar .cell .num{font-family:var(--mono);font-weight:600;font-size:26px;color:var(--sage-dark);}
+  .statbar .cell .cap{font-size:12.5px;color:var(--slate);margin-top:4px;}
+  @media (max-width:700px){
+    .statbar{grid-template-columns:repeat(2,1fr);row-gap:20px;}
+    .statbar .cell:nth-child(2){border-right:none;}
+  }
+
+  /* ---------- SECTION HEADS ---------- */
+  .section{padding:70px 0;}
+  .section-head{max-width:640px;margin-bottom:44px;}
+  .section-head h2{
+    font-family:var(--display);font-weight:600;
+    font-size:clamp(26px,3.4vw,38px);
+    margin-top:14px;letter-spacing:-0.01em;
+  }
+  .section-head p{color:var(--slate);margin-top:12px;font-size:15.5px;}
+
+  /* ---------- FEATURES ---------- */
+  .feature-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:22px;
+  }
+  @media (max-width:900px){.feature-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:600px){.feature-grid{grid-template-columns:1fr;}}
+  .feature-card{
+    background:var(--white);
+    border:1px solid var(--mint-line);
+    border-radius:16px;
+    padding:26px;
+    transition:border-color .2s, transform .2s;
+  }
+  .feature-card:hover{border-color:var(--sage);transform:translateY(-3px);}
+  .feature-card .icon{
+    width:42px;height:42px;border-radius:10px;
+    background:var(--mint);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;
+  }
+  .feature-card .icon svg{width:22px;height:22px;stroke:var(--sage-dark);}
+  .feature-card h3{font-size:16.5px;font-weight:700;margin-bottom:8px;}
+  .feature-card p{font-size:14px;color:var(--slate);}
+
+  /* ---------- DEPARTMENTS ---------- */
+  .dept-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+  }
+  @media (max-width:900px){.dept-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.dept-grid{grid-template-columns:1fr;}}
+  .dept-card{
+    background:var(--ink);
+    border-radius:14px;
+    padding:22px;
+    color:var(--white);
+    display:flex;flex-direction:column;justify-content:space-between;
+    min-height:150px;
+    position:relative;
+    overflow:hidden;
+  }
+  .dept-card .glow{
+    position:absolute;right:-30px;top:-30px;width:120px;height:120px;
+    background:radial-gradient(circle, rgba(95,214,138,0.18), transparent 70%);
+  }
+  .dept-card h3{font-size:17px;font-weight:700;margin-bottom:4px;}
+  .dept-card .today{font-family:var(--mono);font-size:12px;color:#9FB3AC;}
+  .dept-card .today b{color:#5FD68A;font-size:15px;}
+
+  /* ---------- BOOKING WIDGET ---------- */
+  .booking{
+    background:var(--white);
+    border:1px solid var(--mint-line);
+    border-radius:20px;
+    padding:36px;
+  }
+  @media (max-width:640px){.booking{padding:22px;}}
+  .steps{display:flex;gap:8px;margin-bottom:30px;flex-wrap:wrap;}
+  .step-pill{
+    font-family:var(--mono);font-size:12px;font-weight:500;
+    padding:7px 14px;border-radius:999px;
+    background:var(--mint);color:var(--slate);
+    display:flex;align-items:center;gap:6px;
+  }
+  .step-pill.active{background:var(--sage);color:var(--white);}
+  .step-pill.done{background:var(--ink);color:#5FD68A;}
+
+  .booking-body{min-height:220px;}
+  .option-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  @media (max-width:640px){.option-grid{grid-template-columns:repeat(2,1fr);}}
+  .option-card{
+    border:1.5px solid var(--mint-line);border-radius:12px;
+    padding:16px;background:var(--paper);
+    text-align:left;transition:all .15s;
+    font-family:var(--body);
+  }
+  .option-card:hover{border-color:var(--sage);}
+  .option-card.selected{border-color:var(--sage);background:var(--mint);}
+  .option-card .name{font-weight:700;font-size:14.5px;}
+  .option-card .sub{font-size:12.5px;color:var(--slate);margin-top:3px;}
+
+  .slot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media (max-width:640px){.slot-grid{grid-template-columns:repeat(3,1fr);}}
+  .slot{
+    font-family:var(--mono);font-size:13px;
+    border:1.5px solid var(--mint-line);border-radius:9px;
+    padding:10px 6px;text-align:center;background:var(--paper);
+    transition:all .15s;
+  }
+  .slot:hover{border-color:var(--sage);}
+  .slot.selected{background:var(--sage);color:var(--white);border-color:var(--sage);}
+
+  .booking-nav{
+    display:flex;justify-content:space-between;margin-top:28px;
+    border-top:1px solid var(--mint-line);padding-top:22px;
+  }
+  .confirm-box{
+    text-align:center;padding:20px 0;
+  }
+  .confirm-box .check{
+    width:56px;height:56px;border-radius:50%;background:var(--mint);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px;
+  }
+  .confirm-box .check svg{width:26px;height:26px;stroke:var(--sage-dark);}
+  .confirm-box h3{font-family:var(--display);font-size:22px;margin-bottom:8px;}
+  .confirm-box p{color:var(--slate);font-size:14.5px;margin-bottom:4px;}
+  .confirm-box .ref{
+    font-family:var(--mono);display:inline-block;margin-top:14px;
+    background:var(--mint);padding:8px 16px;border-radius:8px;font-size:13px;
+  }
+  .field-label{font-size:13px;font-weight:700;color:var(--slate);margin-bottom:12px;display:block;}
+
+  /* ---------- DOCTORS ---------- */
+  .doctor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media (max-width:900px){.doctor-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.doctor-grid{grid-template-columns:1fr;}}
+  .doctor-card{
+    background:var(--white);border:1px solid var(--mint-line);border-radius:16px;
+    padding:22px;text-align:center;
+  }
+  .avatar{
+    width:64px;height:64px;border-radius:50%;
+    background:var(--mint);color:var(--sage-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);font-weight:600;font-size:20px;
+    margin:0 auto 14px;
+  }
+  .doctor-card h3{font-size:15.5px;font-weight:700;}
+  .doctor-card .spec{font-size:12.5px;color:var(--sage-dark);font-weight:600;margin-top:2px;}
+  .doctor-card .rating{font-family:var(--mono);font-size:12px;color:var(--slate);margin-top:8px;}
+
+  /* ---------- CTA BAND ---------- */
+  .cta-band{
+    background:var(--sage);border-radius:22px;
+    padding:52px 44px;display:flex;justify-content:space-between;align-items:center;
+    color:var(--white);gap:24px;flex-wrap:wrap;
+  }
+  .cta-band h2{font-family:var(--display);font-size:clamp(22px,3vw,30px);font-weight:600;max-width:520px;}
+  .cta-band .btn-primary{background:var(--white);color:var(--sage-dark);}
+  .cta-band .btn-primary:hover{background:#EDF3F0;}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:#C9D6D0;padding:56px 0 26px;margin-top:20px;}
+  .footer-grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px;margin-bottom:44px;}
+  @media (max-width:800px){.footer-grid{grid-template-columns:repeat(2,1fr);}}
+  .footer-grid h4{color:var(--white);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;font-family:var(--mono);}
+  .footer-grid li{margin-bottom:10px;font-size:14px;}
+  .footer-grid li a:hover{color:var(--white);}
+  .footer-logo{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:19px;color:var(--white);margin-bottom:14px;font-weight:600;}
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,0.1);padding-top:22px;
+    display:flex;justify-content:space-between;font-size:12.5px;color:#82938D;flex-wrap:wrap;gap:10px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ecg-line{animation:none;stroke-dashoffset:0;}
+    .live-dot span.d{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="logo">
+        <svg class="pulse-icon" viewBox="0 0 26 18" fill="none"><path d="M0 9H6L8.5 2L13 16L15.5 9H26" stroke="#E8604C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Vitalis
+      </div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#departments">Departments</a>
+        <a href="#booking">Book Appointment</a>
+        <a href="#doctors">Doctors</a>
+      </div>
+      <div class="nav-cta">
+        <a href="#" class="btn btn-ghost">Staff Login</a>
+        <a href="#booking" class="btn btn-primary">Get Started</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Hospital Management System</div>
+      <h1>Every patient, every record, <em>one steady rhythm.</em></h1>
+      <p class="lede">Vitalis brings scheduling, records, billing, and staffing into a single system, so your hospital runs on one clear signal instead of a dozen scattered ones.</p>
+      <div class="hero-ctas">
+        <a href="#booking" class="btn btn-primary">Book an appointment</a>
+        <a href="#features" class="btn btn-ghost">See how it works</a>
+      </div>
+      <div class="trust-row">
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="#4C7A6D" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> HIPAA-ready architecture</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="#4C7A6D" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> 24/7 uptime monitoring</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="#4C7A6D" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> Used across 40+ facilities</div>
+      </div>
+    </div>
+
+    <div class="vitals-panel">
+      <div class="vitals-head">
+        <span class="label">Live system vitals</span>
+        <span class="live-dot"><span class="d"></span>Streaming</span>
+      </div>
+      <div class="ecg-wrap">
+        <svg viewBox="0 0 400 110" preserveAspectRatio="none">
+          <path class="ecg-line" d="M0,55 L60,55 L75,55 L85,20 L95,90 L105,10 L115,80 L125,55 L160,55 L175,40 L190,55 L400,55" />
+        </svg>
+      </div>
+      <div class="vital-stats">
+        <div class="stat">
+          <div class="num" id="statPatients">0</div>
+          <div class="cap">Patients checked in today</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statWait">—<small>min</small></div>
+          <div class="cap">Avg. wait time</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statBeds">0<small>/240</small></div>
+          <div class="cap">Beds available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAT BAR -->
+  <div class="statbar">
+    <div class="cell"><div class="num">128k+</div><div class="cap">Patient records managed</div></div>
+    <div class="cell"><div class="num">40+</div><div class="cap">Connected facilities</div></div>
+    <div class="cell"><div class="num">99.98%</div><div class="cap">System uptime</div></div>
+    <div class="cell"><div class="num">6.2min</div><div class="cap">Median check-in time</div></div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-head">
+      <div class="eyebrow">What's inside</div>
+      <h2>Everything runs through one system</h2>
+      <p>No more switching between five different tools to admit a patient. Vitalis connects the front desk, the ward, and the back office.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6H9z"/><path d="M14 2v6h6"/></svg></div>
+        <h3>Patient records</h3>
+        <p>Unified charts, history, and lab results, accessible the moment a patient walks in — no faxing between departments.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h3>Smart scheduling</h3>
+        <p>Appointments route to the right doctor automatically, balancing caseload so no one clinic gets overbooked.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <h3>Billing & insurance</h3>
+        <p>Claims, co-pays, and invoices generated straight from the visit record, so nothing gets billed twice.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v6.5L4.5 18a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 8.5V2M8.5 2h7"/></svg></div>
+        <h3>Pharmacy & inventory</h3>
+        <p>Stock levels update as prescriptions are filled, with alerts before anything critical runs low.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3>Lab & diagnostics</h3>
+        <p>Orders sent, results returned, and doctors notified automatically — the loop closes without a phone call.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <h3>Staff rostering</h3>
+        <p>Shift coverage, overtime, and leave requests, planned against real patient load instead of guesswork.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="pulse-divider"><svg viewBox="0 0 1180 34" preserveAspectRatio="none"><path d="M0,17 L520,17 L535,17 L545,3 L555,31 L565,3 L575,31 L585,17 L1180,17"/></svg></div>
+
+  <!-- DEPARTMENTS -->
+  <section class="section" id="departments">
+    <div class="section-head">
+      <div class="eyebrow">Departments</div>
+      <h2>Live census, department by department</h2>
+      <p>Every department reports its own numbers in real time, so capacity planning is never a guess.</p>
+    </div>
+    <div class="dept-grid">
+      <div class="dept-card"><div class="glow"></div><div><h3>Cardiology</h3></div><div class="today">Patients today <b>34</b></div></div>
+      <div class="dept-card"><div class="glow"></div><div><h3>Emergency</h3></div><div class="today">Patients today <b>61</b></div></div>
+      <div class="dept-card"><div class="glow"></div><div><h3>Pediatrics</h3></div><div class="today">Patients today <b>27</b></div></div>
+      <div class="dept-card"><div class="glow"></div><div><h3>Orthopedics</h3></div><div class="today">Patients today <b>19</b></div></div>
+      <div class="dept-card"><div class="glow"></div><div><h3>Neurology</h3></div><div class="today">Patients today <b>15</b></div></div>
+      <div class="dept-card"><div class="glow"></div><div><h3>Radiology</h3></div><div class="today">Patients today <b>22</b></div></div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="section" id="booking">
+    <div class="section-head">
+      <div class="eyebrow">Book an appointment</div>
+      <h2>Get a slot in three steps</h2>
+      <p>This is a live demo of the patient-facing booking flow — pick a department, a doctor, and a time.</p>
+    </div>
+
+    <div class="booking">
+      <div class="steps">
+        <div class="step-pill" id="pill-1">1 · Department</div>
+        <div class="step-pill" id="pill-2">2 · Doctor</div>
+        <div class="step-pill" id="pill-3">3 · Time</div>
+        <div class="step-pill" id="pill-4">4 · Confirm</div>
+      </div>
+
+      <div class="booking-body" id="bookingBody"></div>
+
+      <div class="booking-nav" id="bookingNav">
+        <button class="btn btn-ghost" id="backBtn">Back</button>
+        <button class="btn btn-sage" id="nextBtn">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCTORS -->
+  <section class="section" id="doctors">
+    <div class="section-head">
+      <div class="eyebrow">Our doctors</div>
+      <h2>Meet a few of the specialists on Vitalis</h2>
+    </div>
+    <div class="doctor-grid">
+      <div class="doctor-card"><div class="avatar">AR</div><h3>Dr. Ananya Rao</h3><div class="spec">Cardiology</div><div class="rating">★ 4.9 · 12 yrs exp.</div></div>
+      <div class="doctor-card"><div class="avatar">MK</div><h3>Dr. Marcus Kim</h3><div class="spec">Emergency Medicine</div><div class="rating">★ 4.8 · 9 yrs exp.</div></div>
+      <div class="doctor-card"><div class="avatar">SP</div><h3>Dr. Sara Patel</h3><div class="spec">Pediatrics</div><div class="rating">★ 5.0 · 15 yrs exp.</div></div>
+      <div class="doctor-card"><div class="avatar">TN</div><h3>Dr. Tom Nguyen</h3><div class="spec">Orthopedics</div><div class="rating">★ 4.7 · 11 yrs exp.</div></div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section class="section">
+    <div class="cta-band">
+      <h2>Ready to bring your hospital's data onto one rhythm?</h2>
+      <a href="#booking" class="btn btn-primary">Talk to our team</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <svg class="pulse-icon" viewBox="0 0 26 18" fill="none" width="24" height="17"><path d="M0 9H6L8.5 2L13 16L15.5 9H26" stroke="#5FD68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Vitalis
+        </div>
+        <p style="max-width:32ch;font-size:13.5px;">A hospital management system built around one clear signal instead of a dozen scattered ones.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul><li><a href="#features">Features</a></li><li><a href="#departments">Departments</a></li><li><a href="#booking">Appointments</a></li></ul>
+      </div>
+      <div>
+        <h4>Hospital</h4>
+        <ul><li><a href="#doctors">Doctors</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul><li><a href="#">Help center</a></li><li><a href="#">Privacy policy</a></li><li><a href="#">Status page</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Vitalis Health Systems. All rights reserved.</span>
+      <span>Made for hospitals that never stop.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---- live vitals counters ----
+  function animateCount(el, target, suffix, duration){
+    let start = 0;
+    const startTime = performance.now();
+    function tick(now){
+      const progress = Math.min((now - startTime) / duration, 1);
+      const val = Math.floor(progress * target);
+      el.childNodes[0].nodeValue = val + (suffix ? '' : '');
+      if(progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('load', () => {
+    const p = document.getElementById('statPatients');
+    animateCount(p, 214, '', 1400);
+    const w = document.getElementById('statWait');
+    setTimeout(()=>{ w.childNodes[0].nodeValue = '11'; }, 500);
+    const b = document.getElementById('statBeds');
+    setTimeout(()=>{ b.childNodes[0].nodeValue = '58'; }, 300);
+  });
+
+  // ---- booking widget ----
+  const departments = [
+    {name:'Cardiology', sub:'Heart & vascular care'},
+    {name:'Pediatrics', sub:'Care for children'},
+    {name:'Orthopedics', sub:'Bones & joints'},
+    {name:'Neurology', sub:'Brain & nervous system'},
+    {name:'Emergency', sub:'Urgent, 24/7 care'},
+    {name:'Radiology', sub:'Imaging & scans'},
+  ];
+  const doctorsByDept = {
+    'Cardiology':[{name:'Dr. Ananya Rao', sub:'12 yrs exp.'},{name:'Dr. Lena Ford', sub:'8 yrs exp.'}],
+    'Pediatrics':[{name:'Dr. Sara Patel', sub:'15 yrs exp.'},{name:'Dr. Omar Siddiqui', sub:'6 yrs exp.'}],
+    'Orthopedics':[{name:'Dr. Tom Nguyen', sub:'11 yrs exp.'},{name:'Dr. Priya Menon', sub:'9 yrs exp.'}],
+    'Neurology':[{name:'Dr. Elena Cruz', sub:'14 yrs exp.'},{name:'Dr. Wei Zhang', sub:'10 yrs exp.'}],
+    'Emergency':[{name:'Dr. Marcus Kim', sub:'9 yrs exp.'},{name:'Dr. Grace Odu', sub:'7 yrs exp.'}],
+    'Radiology':[{name:'Dr. Ben Carter', sub:'13 yrs exp.'},{name:'Dr. Nina Volkov', sub:'5 yrs exp.'}],
+  };
+  const slots = ['9:00 AM','10:30 AM','11:15 AM','1:00 PM','2:30 PM','3:45 PM','4:30 PM','5:15 PM'];
+
+  let state = { step:1, dept:null, doctor:null, slot:null };
+
+  const bodyEl = document.getElementById('bookingBody');
+  const nextBtn = document.getElementById('nextBtn');
+  const backBtn = document.getElementById('backBtn');
+  const navEl = document.getElementById('bookingNav');
+
+  function renderPills(){
+    for(let i=1;i<=4;i++){
+      const pill = document.getElementById('pill-'+i);
+      pill.classList.remove('active','done');
+      if(i < state.step) pill.classList.add('done');
+      if(i === state.step) pill.classList.add('active');
+    }
+  }
+
+  function renderStep(){
+    renderPills();
+    if(state.step === 1){
+      bodyEl.innerHTML = '<span class="field-label">Choose a department</span><div class="option-grid" id="deptGrid"></div>';
+      const grid = document.getElementById('deptGrid');
+      departments.forEach(d=>{
+        const card = document.createElement('button');
+        card.className = 'option-card' + (state.dept===d.name ? ' selected':'');
+        card.innerHTML = `<div class="name">${d.name}</div><div class="sub">${d.sub}</div>`;
+        card.onclick = ()=>{ state.dept = d.name; state.doctor=null; renderStep(); };
+        grid.appendChild(card);
+      });
+      nextBtn.disabled = !state.dept;
+      backBtn.style.visibility = 'hidden';
+    }
+    else if(state.step === 2){
+      const list = doctorsByDept[state.dept] || [];
+      bodyEl.innerHTML = `<span class="field-label">Choose a doctor in ${state.dept}</span><div class="option-grid" id="docGrid"></div>`;
+      const grid = document.getElementById('docGrid');
+      list.forEach(d=>{
+        const card = document.createElement('button');
+        card.className = 'option-card' + (state.doctor===d.name ? ' selected':'');
+        card.innerHTML = `<div class="name">${d.name}</div><div class="sub">${d.sub}</div>`;
+        card.onclick = ()=>{ state.doctor = d.name; renderStep(); };
+        grid.appendChild(card);
+      });
+      backBtn.style.visibility = 'visible';
+    }
+    else if(state.step === 3){
+      bodyEl.innerHTML = '<span class="field-label">Choose a time slot — Tuesday, July 7</span><div class="slot-grid" id="slotGrid"></div>';
+      const grid = document.getElementById('slotGrid');
+      slots.forEach(s=>{
+        const el = document.createElement('button');
+        el.className = 'slot' + (state.slot===s ? ' selected':'');
+        el.textContent = s;
+        el.onclick = ()=>{ state.slot = s; renderStep(); };
+        grid.appendChild(el);
+      });
+      backBtn.style.visibility = 'visible';
+    }
+    else if(state.step === 4){
+      navEl.style.display = 'none';
+      const ref = 'VTL-' + Math.floor(10000 + Math.random()*89999);
+      bodyEl.innerHTML = `
+        <div class="confirm-box">
+          <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <h3>Appointment confirmed</h3>
+          <p>${state.doctor} · ${state.dept}</p>
+          <p>Tuesday, July 7 · ${state.slot}</p>
+          <div class="ref">Confirmation ${ref}</div>
+        </div>`;
+    }
+    updateNextLabel();
+  }
+
+  function updateNextLabel(){
+    if(state.step === 1) nextBtn.disabled = !state.dept;
+    if(state.step === 2) nextBtn.disabled = !state.doctor;
+    if(state.step === 3) nextBtn.disabled = !state.slot;
+    nextBtn.textContent = state.step === 3 ? 'Confirm appointment' : 'Continue';
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    if(state.step < 4){ state.step++; renderStep(); }
+  });
+  backBtn.addEventListener('click', ()=>{
+    if(state.step > 1){ state.step--; navEl.style.display='flex'; renderStep(); }
+  });
+
+  renderStep();
+</script>
+
+</body>
+</html>
